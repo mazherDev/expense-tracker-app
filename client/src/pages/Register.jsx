@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import api, { getErrorMessage, isLoggedIn } from '../api';
 import Logo from '../components/Logo';
+import ServerSettings from '../components/ServerSettings';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -125,6 +126,8 @@ function Register() {
         <p className="auth-footer">
           Already have an account? <Link to="/login">Log in</Link>
         </p>
+
+        <ServerSettings />
       </div>
     </div>
   );

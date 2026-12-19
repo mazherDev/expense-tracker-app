@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import api, { getErrorMessage, isLoggedIn, saveSession } from '../api';
 import Logo from '../components/Logo';
+import ServerSettings from '../components/ServerSettings';
 
 function Login() {
   const navigate = useNavigate();
@@ -89,6 +90,8 @@ function Login() {
         <p className="auth-footer">
           Don&apos;t have an account? <Link to="/register">Register</Link>
         </p>
+
+        <ServerSettings />
       </div>
     </div>
   );

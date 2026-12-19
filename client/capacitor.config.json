@@ -1,0 +1,12 @@
+{
+  "appId": "com.mazhar.expensetracker",
+  "appName": "Expense Tracker",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "http",
+    "cleartext": true
+  },
+  "android": {
+    "allowMixedContent": true
+  }
+}

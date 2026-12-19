@@ -1,10 +1,10 @@
 import axios from 'axios';
-import { API_URL } from './config';
+import { getApiUrl } from './config';
 
 // The ONLY place where the API base URL is built.
-// To change the server address (for Android etc.), edit src/config.js.
+// Website: http://localhost:5000/api   |   Android app: the saved server address + /api
 const api = axios.create({
-  baseURL: `${API_URL}/api`,
+  baseURL: `${getApiUrl()}/api`,
   timeout: 10000,
 });
 
@@ -50,13 +50,33 @@ export function getErrorMessage(error) {
   return 'Cannot reach the server. Please check your connection.';
 }
 
-// Automatically attach the token to every request (needed in later steps)
+// Before every request: use the current server address and attach the token
 api.interceptors.request.use((config) => {
+  config.baseURL = `${getApiUrl()}/api`;
+
   const token = getToken();
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
   return config;
 });
+
+// Used by the "Test Connection" button in Server Settings.
+// Returns { ok: true }, or { ok: false, reason: 'server' | 'network' }
+export async function testServerConnection(serverUrl) {
+  try {
+    const response = await axios.get(`${serverUrl}/api/health`, { timeout: 5000 });
+    if (response.data && response.data.status === 'ok') {
+      return { ok: true };
+    }
+    return { ok: false, reason: 'server' };
+  } catch (error) {
+    // The server answered, but with an error (for example database not connected)
+    if (error.response) {
+      return { ok: false, reason: 'server' };
+    }
+    return { ok: false, reason: 'network' };
+  }
+}
 
 export default api;
