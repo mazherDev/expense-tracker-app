@@ -4,6 +4,10 @@ const cors = require('cors');
 const { pool, testConnection } = require('./db');
 const authRoutes = require('./routes/auth');
 const categoryRoutes = require('./routes/categories');
+const transactionRoutes = require('./routes/transactions');
+const budgetRoutes = require('./routes/budgets');
+const reportRoutes = require('./routes/reports');
+const adminRoutes = require('./routes/admin');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -42,6 +46,18 @@ app.use('/api/auth', authRoutes);
 
 // Category routes (protected): /api/categories
 app.use('/api/categories', categoryRoutes);
+
+// Transaction routes (protected): /api/transactions
+app.use('/api/transactions', transactionRoutes);
+
+// Budget routes (protected): /api/budgets
+app.use('/api/budgets', budgetRoutes);
+
+// Report routes (protected): /api/reports
+app.use('/api/reports', reportRoutes);
+
+// Admin routes (protected, admin only): /api/admin
+app.use('/api/admin', adminRoutes);
 
 // Listen on all network interfaces so a phone/emulator can reach it later
 app.listen(PORT, '0.0.0.0', async () => {

@@ -2,6 +2,7 @@ const express = require('express');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const { pool } = require('../db');
+const authMiddleware = require('../middleware/auth');
 
 if (!process.env.JWT_SECRET) {
   throw new Error('JWT_SECRET is missing in server/.env');
@@ -130,6 +131,59 @@ router.post('/login', async (req, res) => {
     });
   } catch (error) {
     console.error('Login error:', error.message);
+    return res.status(500).json({ message: 'Server error. Please try again later.' });
+  }
+});
+
+// -----------------------------------------------------
+// PUT /api/auth/change-password
+// Body: { currentPassword, newPassword }
+// Only for the logged-in user
+// -----------------------------------------------------
+router.put('/change-password', authMiddleware, async (req, res) => {
+  try {
+    // Passwords are not trimmed: spaces can be part of a password
+    const currentPassword = String(req.body?.currentPassword ?? '');
+    const newPassword = String(req.body?.newPassword ?? '');
+
+    if (!currentPassword) {
+      return res.status(400).json({ message: 'Current password is required' });
+    }
+    if (newPassword.length < 8) {
+      return res.status(400).json({ message: 'New password must be at least 8 characters' });
+    }
+    if (newPassword.length > 72) {
+      return res.status(400).json({ message: 'New password must be 72 characters or less' });
+    }
+    if (newPassword === currentPassword) {
+      return res
+        .status(400)
+        .json({ message: 'New password must be different from the current password' });
+    }
+
+    const [rows] = await pool.query(
+      'SELECT PasswordHash FROM Users WHERE UserID = ?',
+      [req.user.id]
+    );
+    if (rows.length === 0) {
+      return res.status(404).json({ message: 'User not found' });
+    }
+
+    // Wrong current password returns 400 (not 401), so the app does not log the user out
+    const passwordMatches = await bcrypt.compare(currentPassword, rows[0].PasswordHash);
+    if (!passwordMatches) {
+      return res.status(400).json({ message: 'Current password is incorrect' });
+    }
+
+    const newHash = await bcrypt.hash(newPassword, SALT_ROUNDS);
+    await pool.query('UPDATE Users SET PasswordHash = ? WHERE UserID = ?', [
+      newHash,
+      req.user.id,
+    ]);
+
+    return res.json({ message: 'Password changed successfully' });
+  } catch (error) {
+    console.error('Change password error:', error.message);
     return res.status(500).json({ message: 'Server error. Please try again later.' });
   }
 });

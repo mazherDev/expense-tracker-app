@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import api, { getErrorMessage, isLoggedIn, saveSession } from '../api';
+import Logo from '../components/Logo';
 
 function Login() {
   const navigate = useNavigate();
@@ -46,7 +47,7 @@ function Login() {
   return (
     <div className="auth-page">
       <div className="auth-card">
-        <div className="auth-logo">Rs</div>
+        <Logo variant="auth" />
         <h1 className="auth-title">Welcome back</h1>
         <p className="auth-subtitle">Log in to your Expense Tracker account</p>
 

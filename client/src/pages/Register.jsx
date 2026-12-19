@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import api, { getErrorMessage, isLoggedIn } from '../api';
+import Logo from '../components/Logo';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -61,7 +62,7 @@ function Register() {
   return (
     <div className="auth-page">
       <div className="auth-card">
-        <div className="auth-logo">Rs</div>
+        <Logo variant="auth" />
         <h1 className="auth-title">Create account</h1>
         <p className="auth-subtitle">Start tracking your income and expenses</p>
 
