@@ -12,16 +12,13 @@ const adminRoutes = require('./routes/admin');
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-// Middleware
-app.use(cors()); // allows requests from the React app and the Android (Capacitor) app
+app.use(cors());
 app.use(express.json());
 
-// Root route: checks the server is running
 app.get('/', (req, res) => {
   res.json({ message: 'Expense Tracker API is running' });
 });
 
-// Health route: checks server AND database
 app.get('/api/health', async (req, res) => {
   try {
     const [rows] = await pool.query('SELECT 1 AS result');
@@ -41,26 +38,20 @@ app.get('/api/health', async (req, res) => {
   }
 });
 
-// Auth routes: /api/auth/register and /api/auth/login
 app.use('/api/auth', authRoutes);
-
-// Category routes (protected): /api/categories
 app.use('/api/categories', categoryRoutes);
-
-// Transaction routes (protected): /api/transactions
 app.use('/api/transactions', transactionRoutes);
-
-// Budget routes (protected): /api/budgets
 app.use('/api/budgets', budgetRoutes);
-
-// Report routes (protected): /api/reports
 app.use('/api/reports', reportRoutes);
-
-// Admin routes (protected, admin only): /api/admin
 app.use('/api/admin', adminRoutes);
 
-// Listen on all network interfaces so a phone/emulator can reach it later
-app.listen(PORT, '0.0.0.0', async () => {
-  console.log(`Server running on http://localhost:${PORT}`);
-  await testConnection();
-});
+// Local / hotspot Android: listen chalega
+// Vercel: listen nahi chalega, neeche wala export chalega
+if (process.env.VERCEL !== '1') {
+  app.listen(PORT, '0.0.0.0', async () => {
+    console.log(`Server running on http://localhost:${PORT}`);
+    await testConnection();
+  });
+}
+
+module.exports = app;

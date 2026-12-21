@@ -1,9 +1,10 @@
 const mysql = require('mysql2/promise');
 require('dotenv').config();
 
-// SSL is used only when DB_SSL=true (Render + TiDB).
+// SSL is used only when DB_SSL=true (Vercel + TiDB).
 // On your laptop with XAMPP, DB_SSL is not set, so no SSL is used.
 const useSsl = process.env.DB_SSL === 'true';
+const isVercel = process.env.VERCEL === '1';
 
 const pool = mysql.createPool({
   host: process.env.DB_HOST || 'localhost',
@@ -12,14 +13,16 @@ const pool = mysql.createPool({
   password: process.env.DB_PASSWORD || '',
   database: process.env.DB_NAME || 'expense_tracker',
   ssl: useSsl ? { minVersion: 'TLSv1.2', rejectUnauthorized: true } : undefined,
-  connectTimeout: 20000, // the online database can be slow to wake up
+  connectTimeout: 20000,
   waitForConnections: true,
-  connectionLimit: 10,
+  connectionLimit: isVercel ? 2 : 10,
+  maxIdle: isVercel ? 1 : 10,
+  idleTimeout: 60000,
   queueLimit: 0,
   enableKeepAlive: true,
+  keepAliveInitialDelay: 0,
 });
 
-// Test the connection once at startup
 async function testConnection() {
   try {
     const connection = await pool.getConnection();
