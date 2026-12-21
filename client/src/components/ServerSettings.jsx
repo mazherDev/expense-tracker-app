@@ -1,14 +1,14 @@
 import { useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import { IS_NATIVE_APP, cleanServerUrl, getSavedServerUrl, saveServerUrl } from '../config';
+import { IS_NATIVE_APP, cleanServerUrl, getApiUrl, saveServerUrl } from '../config';
 import { testServerConnection } from '../api';
 
 function ServerSettings() {
   const location = useLocation();
 
   const [open, setOpen] = useState(false);
-  const [savedUrl, setSavedUrl] = useState(getSavedServerUrl());
-  const [address, setAddress] = useState(getSavedServerUrl());
+  const [savedUrl, setSavedUrl] = useState(getApiUrl());
+  const [address, setAddress] = useState(getApiUrl());
   const [status, setStatus] = useState({ type: '', text: '' });
   const [testing, setTesting] = useState(false);
 
@@ -62,12 +62,6 @@ function ServerSettings() {
 
   return (
     <div className="server-settings">
-      {IS_NATIVE_APP && !savedUrl && (
-        <p className="server-hint">
-          First time? Open Server Settings and enter your server address.
-        </p>
-      )}
-
       <button type="button" className="server-link" onClick={() => setOpen((prev) => !prev)}>
         Server Settings
       </button>
@@ -84,7 +78,7 @@ function ServerSettings() {
               autoCapitalize="none"
               autoCorrect="off"
               spellCheck={false}
-              placeholder="http://192.168.43.7:5000"
+              placeholder="https://expense-tracker-api-one-virid.vercel.app"
               value={address}
               onChange={(e) => {
                 setAddress(e.target.value);
@@ -119,8 +113,7 @@ function ServerSettings() {
           </div>
 
           <p className="server-hint">
-            Use your laptop&apos;s address on the hotspot network and keep port 5000. The address
-            is saved on this device.
+            Cloud server is already set. Change it only if you want to use your laptop server.
           </p>
         </div>
       )}
