@@ -5,7 +5,7 @@ import { getApiUrl } from './config';
 // Website: http://localhost:5000/api   |   Android app: the saved server address + /api
 const api = axios.create({
   baseURL: `${getApiUrl()}/api`,
-  timeout: 10000,
+  timeout: 30000,
 });
 
 // ---------- Session helpers (token + user in localStorage) ----------
@@ -65,7 +65,7 @@ api.interceptors.request.use((config) => {
 // Returns { ok: true }, or { ok: false, reason: 'server' | 'network' }
 export async function testServerConnection(serverUrl) {
   try {
-    const response = await axios.get(`${serverUrl}/api/health`, { timeout: 5000 });
+    const response = await axios.get(`${serverUrl}/api/health`, { timeout: 15000 });
     if (response.data && response.data.status === 'ok') {
       return { ok: true };
     }
