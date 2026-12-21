@@ -9,11 +9,9 @@ export const IS_NATIVE_APP = Capacitor.isNativePlatform();
 // Note: is ke aakhir mein /api nahi likhna, wo api.js khud lagata hai
 const WEB_API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
-// Android app: used ONLY until you save an address in "Server Settings"
-const ANDROID_DEFAULT_API_URL = 'http://192.168.1.10:5000';
-
-const SERVER_URL_KEY = 'server_url';
-
+// Android app
+const ANDROID_DEFAULT_API_URL = 'https://expense-tracker-api-one-virid.vercel.app';
+const SERVER_URL_KEY = 'server_url_v2';
 export function cleanServerUrl(value) {
   let text = String(value || '').trim();
   if (!text) return '';
