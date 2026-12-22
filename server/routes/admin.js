@@ -81,6 +81,14 @@ router.delete('/users/:id', async (req, res) => {
       return res.status(400).json({ message: 'You cannot delete your own account' });
     }
 
+        const [target] = await pool.query('SELECT Role FROM Users WHERE UserID = ?', [id]);
+    if (target.length === 0) {
+      return res.status(404).json({ message: 'User not found' });
+    }
+    if (target[0].Role === 'Admin') {
+      return res.status(400).json({ message: 'Admin account cannot be deleted' });
+    }
+
     const [result] = await pool.query('DELETE FROM Users WHERE UserID = ?', [id]);
 
     if (result.affectedRows === 0) {
