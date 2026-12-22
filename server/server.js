@@ -19,12 +19,28 @@ app.use(helmet());
 
 const allowedOrigins = [
   'https://expense-tracker-app-ten.vercel.app',
-  'http://localhost:5173',
-  'http://localhost:5000',
   'https://localhost',
   'capacitor://localhost',
-  'http://localhost',
 ];
+
+app.use(
+  cors({
+    origin: function (origin, callback) {
+      if (!origin) return callback(null, true);
+      if (allowedOrigins.includes(origin)) return callback(null, true);
+      // Apni Vercel website ke sare preview address allow karo
+      if (/^https:\/\/expense-tracker-app.*\.vercel\.app$/.test(origin)) {
+        return callback(null, true);
+      }
+      // Localhost ke sare port allow karo, jaise 5173, 5174
+      if (/^http:\/\/localhost(:\d+)?$/.test(origin)) {
+        return callback(null, true);
+      }
+      console.log('Blocked by CORS:', origin);
+      return callback(null, false);
+    },
+  })
+);
 
 app.use(
   cors({
