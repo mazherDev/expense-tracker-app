@@ -17,6 +17,7 @@ const authLimiter = rateLimit({
   message: { message: 'Too many attempts. Please try again after 15 minutes.' },
   standardHeaders: true,
   legacyHeaders: false,
+  validate: { xForwardedForHeader: false },
 });
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -150,7 +151,7 @@ router.post('/login', authLimiter, async (req, res) =>  {
 // Body: { currentPassword, newPassword }
 // Only for the logged-in user
 // -----------------------------------------------------
-router.put('/change-password', authMiddleware, authLimiter, async (req, res) => {
+router.put('/change-password', authMiddleware, async (req, res) => {
   try {
     // Passwords are not trimmed: spaces can be part of a password
     const currentPassword = String(req.body?.currentPassword ?? '');
