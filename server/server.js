@@ -33,7 +33,6 @@ app.get('/api/health', async (req, res) => {
       status: 'error',
       server: 'running',
       database: 'not connected',
-      error: error.message,
     });
   }
 });

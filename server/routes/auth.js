@@ -3,12 +3,21 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const { pool } = require('../db');
 const authMiddleware = require('../middleware/auth');
+const rateLimit = require('express-rate-limit');
 
 if (!process.env.JWT_SECRET) {
   throw new Error('JWT_SECRET is missing in server/.env');
 }
 
 const router = express.Router();
+
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 20,
+  message: { message: 'Too many attempts. Please try again after 15 minutes.' },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const SALT_ROUNDS = 10;
@@ -24,7 +33,8 @@ function createToken(user) {
 // -----------------------------------------------------
 // POST /api/auth/register
 // -----------------------------------------------------
-router.post('/register', async (req, res) => {
+
+router.post('/register', authLimiter, async (req, res) =>  {
   try {
     const { name, email, password } = req.body || {};
 
@@ -89,7 +99,7 @@ router.post('/register', async (req, res) => {
 // -----------------------------------------------------
 // POST /api/auth/login
 // -----------------------------------------------------
-router.post('/login', async (req, res) => {
+router.post('/login', authLimiter, async (req, res) =>  {
   try {
     const { email, password } = req.body || {};
 
@@ -140,7 +150,7 @@ router.post('/login', async (req, res) => {
 // Body: { currentPassword, newPassword }
 // Only for the logged-in user
 // -----------------------------------------------------
-router.put('/change-password', authMiddleware, async (req, res) => {
+router.put('/change-password', authMiddleware, authLimiter, async (req, res) => {
   try {
     // Passwords are not trimmed: spaces can be part of a password
     const currentPassword = String(req.body?.currentPassword ?? '');
